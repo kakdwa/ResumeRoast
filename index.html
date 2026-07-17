@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#fff7ea">
+<title>简历急诊科 · 24小时接诊</title>
+<style>
+  :root{
+    --bg:#fff7ea;
+    --paper:#fffdf8;
+    --ink:#2f2b3a;
+    --ink-soft:#7a7488;
+    --green:#00b389;
+    --green-soft:#d9f5ec;
+    --coral:#ff5d55;
+    --coral-soft:#ffe9e7;
+    --yellow:#ffcf5c;
+    --yellow-soft:#fff3d6;
+    --blue:#5aa9ff;
+    --shadow:#2f2b3a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg);
+    background-image:
+      radial-gradient(rgba(0,179,137,.08) 2.5px, transparent 2.5px);
+    background-size:26px 26px;
+    color:var(--ink);
+    min-height:100dvh;
+    font-size:16px;
+    line-height:1.7;
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:0 16px calc(48px + env(safe-area-inset-bottom))}
+  .screen{display:none}
+  .screen.active{display:block;animation:fadeUp .45s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  /* ============ 贴纸风通用组件 ============ */
+  .sticker{
+    background:#fff;border:2.5px solid var(--ink);border-radius:22px;
+    box-shadow:5px 6px 0 rgba(47,43,58,.9);
+  }
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;border:2.5px solid var(--ink);cursor:pointer;font-family:inherit;
+    border-radius:18px;font-weight:800;
+    transition:transform .1s ease, box-shadow .1s ease;
+    user-select:none;color:var(--ink);
+  }
+  .btn:active{transform:translate(3px,4px)!important;box-shadow:0 0 0 var(--shadow)!important}
+  .btn-red{background:var(--coral);color:#fff;font-size:20px;padding:17px;box-shadow:0 6px 0 var(--shadow)}
+  .btn-green{background:var(--green);color:#fff;font-size:19px;padding:16px;box-shadow:0 6px 0 var(--shadow)}
+  .btn-yellow{background:var(--yellow);font-size:17px;padding:15px;box-shadow:0 5px 0 var(--shadow)}
+  .btn-white{background:#fff;font-size:16px;padding:14px;box-shadow:0 5px 0 var(--shadow)}
+  .bounce{animation:bounce 2.4s ease-in-out infinite}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .toast{
+    position:fixed;left:50%;bottom:14%;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:12px 22px;border-radius:16px;
+    font-size:15px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:99;
+    max-width:88vw;text-align:center;border:2.5px solid #fff;box-shadow:4px 5px 0 rgba(47,43,58,.4);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%)}
+
+  /* ============ 首页 ============ */
+  #screen-hero{padding-top:26px;text-align:center;position:relative}
+  .float-emoji{position:absolute;font-size:30px;pointer-events:none;animation:floaty 3.6s ease-in-out infinite;z-index:0}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-12px) rotate(8deg)}}
+  .hero-card{padding:32px 20px 28px;position:relative;z-index:1}
+  .cross-badge{
+    width:66px;height:66px;margin:0 auto 12px;border-radius:20px;
+    background:var(--coral);border:2.5px solid var(--ink);box-shadow:4px 5px 0 var(--shadow);
+    display:flex;align-items:center;justify-content:center;position:relative;
+    animation:wiggle 3s ease-in-out infinite;
+  }
+  @keyframes wiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+  .cross-badge::before,.cross-badge::after{content:"";position:absolute;background:#fff;border-radius:4px}
+  .cross-badge::before{width:34px;height:11px}
+  .cross-badge::after{width:11px;height:34px}
+  .hero-card h1{font-size:44px;font-weight:900;letter-spacing:.06em;line-height:1.2}
+  .hero-card .en{
+    display:inline-block;margin-top:10px;background:var(--ink);color:var(--yellow);
+    font-size:11px;letter-spacing:.3em;padding:5px 14px;border-radius:99px;font-weight:700;
+  }
+  .hero-card .slogan{margin-top:14px;font-size:16.5px;font-weight:600;color:var(--ink)}
+  .hero-card .slogan b{background:linear-gradient(transparent 62%,var(--yellow) 62%);font-weight:800}
+
+  .marquee{
+    margin-top:16px;background:var(--yellow);border:2.5px solid var(--ink);border-radius:14px;
+    padding:10px 0;overflow:hidden;box-shadow:4px 5px 0 rgba(47,43,58,.85);
+  }
+  .marquee-track{display:inline-block;white-space:nowrap;animation:marquee 24s linear infinite;
+    font-size:14.5px;font-weight:800;letter-spacing:.05em}
+  @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  .board{margin-top:18px;padding:18px 18px 8px;text-align:left}
+  .board h3{font-size:16px;font-weight:900;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .board-row{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    font-size:15.5px;padding:11px 2px;border-bottom:2px dashed #eadfcc;
+  }
+  .board-row:last-child{border-bottom:none}
+  .board-row b{color:var(--coral);font-weight:900;font-size:17px;white-space:nowrap}
+  .hero-cta{margin-top:22px}
+  .hero-note{margin-top:14px;font-size:13px;color:var(--ink-soft);line-height:1.8}
+
+  /* ============ 挂号单（表单） ============ */
+  #screen-form{padding-top:22px}
+  .ticket{padding:24px 18px 26px;position:relative}
+  .ticket-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .ticket-head h2{font-size:26px;font-weight:900}
+  .ticket-no{
+    font-size:14px;color:#fff;background:var(--coral);border:2px solid var(--ink);
+    padding:4px 12px;border-radius:99px;transform:rotate(4deg);font-weight:900;
+    box-shadow:2px 3px 0 var(--shadow);
+  }
+  .ticket-sub{font-size:13.5px;color:var(--ink-soft);margin-bottom:18px}
+  .field{margin-bottom:22px}
+  .field>label{display:block;font-size:16.5px;font-weight:800;margin-bottom:4px}
+  .field .hint{font-size:13px;color:var(--ink-soft);font-weight:500;margin-bottom:10px}
+  .field input[type=text]{
+    width:100%;border:2.5px solid var(--ink);border-radius:14px;background:#fffdf4;
+    font-size:16px;padding:14px;font-family:inherit;color:var(--ink);outline:none;
+  }
+  .field input[type=text]:focus{background:#fff;box-shadow:3px 4px 0 var(--green)}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{
+    border:2.5px solid var(--ink);background:#fff;border-radius:99px;padding:10px 15px;
+    font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit;
+    transition:.12s;box-shadow:2px 3px 0 rgba(47,43,58,.55);
+  }
+  .chip.on{background:var(--green);color:#fff;box-shadow:2px 3px 0 var(--shadow);transform:translateY(1px)}
+  textarea#resumeText{
+    width:100%;min-height:180px;border:2.5px dashed var(--ink);border-radius:16px;background:#fffdf4;
+    padding:14px;font-size:16px;line-height:1.75;font-family:inherit;color:var(--ink);
+    outline:none;resize:vertical;
+  }
+  textarea#resumeText:focus{background:#fff;border-style:solid;box-shadow:3px 4px 0 var(--green)}
+  .upload-row{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .form-cta{margin-top:8px}
+  .privacy{font-size:12.5px;color:var(--ink-soft);text-align:center;margin-top:14px;line-height:1.9}
+  .shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+  /* ============ 叫号弹层 ============ */
+  #callOverlay{
+    position:fixed;inset:0;background:var(--green);z-index:50;display:none;
+    align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;
+  }
+  #callOverlay.show{display:flex;animation:fadeUp .3s ease}
+  #callOverlay .call-card{
+    background:#fff;border:3px solid var(--ink);border-radius:26px;box-shadow:7px 8px 0 rgba(47,43,58,.9);
+    padding:34px 30px;width:100%;max-width:340px;
+  }
+  #callOverlay .callNo{font-size:56px;font-weight:900;letter-spacing:.04em;color:var(--coral)}
+  #callOverlay p{font-size:18px;margin-top:10px;font-weight:700}
+  #callOverlay .tip{font-size:14px;color:var(--ink-soft);margin-top:18px;font-weight:600;animation:blink 1.1s steps(2) infinite}
+  @keyframes blink{50%{opacity:.3}}
+
+  /* ============ 扫描 ============ */
+  #screen-scan{padding-top:26px}
+  .ct-card{padding:22px 18px}
+  .ct-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .ct-title h2{font-size:20px;font-weight:900}
+  .ct-title .rec{
+    color:#fff;background:var(--coral);font-size:12px;letter-spacing:.14em;font-weight:800;
+    display:flex;align-items:center;gap:6px;border:2px solid var(--ink);
+    padding:4px 12px;border-radius:99px;
+  }
+  .ct-title .rec::before{content:"";width:8px;height:8px;background:#fff;border-radius:50%;animation:blink 1s steps(2) infinite}
+  .ct-frame{
+    position:relative;background:var(--green-soft);border:2.5px solid var(--ink);border-radius:18px;
+    height:220px;overflow:hidden;
+  }
+  .ct-grid{position:absolute;inset:0;background:
+    repeating-linear-gradient(0deg,transparent 0 21px, rgba(0,179,137,.14) 21px 22px),
+    repeating-linear-gradient(90deg,transparent 0 21px, rgba(0,179,137,.14) 21px 22px);}
+  .ct-doc{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-2deg);
+    width:140px;height:184px;background:#fff;border:2.5px solid var(--ink);border-radius:10px;
+    padding:16px 13px;box-shadow:4px 5px 0 rgba(47,43,58,.35);
+  }
+  .ct-doc i{display:block;height:7px;border-radius:4px;background:#d8d3e0;margin-bottom:9px}
+  .ct-doc i:nth-child(1){width:55%;background:#aaa3ba}
+  .ct-doc i:nth-child(3){width:85%}.ct-doc i:nth-child(4){width:70%}
+  .ct-doc i:nth-child(6){width:90%}.ct-doc i:nth-child(7){width:60%}
+  .scanline{
+    position:absolute;left:0;right:0;height:5px;top:0;border-radius:99px;
+    background:var(--coral);opacity:.85;
+    box-shadow:0 0 16px 3px rgba(255,93,85,.6);
+    animation:scan 2s ease-in-out infinite;
+  }
+  @keyframes scan{0%{top:5%}50%{top:92%}100%{top:5%}}
+  .ecg{display:block;width:100%;height:44px;margin:14px 0 6px}
+  .ecg polyline{fill:none;stroke:var(--green);stroke-width:3;stroke-linejoin:round;
+    stroke-dasharray:640;stroke-dashoffset:640;animation:ecg 2.4s linear infinite}
+  @keyframes ecg{to{stroke-dashoffset:0}}
+  .scan-log{
+    background:var(--ink);border-radius:14px;border:2.5px solid var(--ink);
+    height:132px;overflow:hidden;padding:12px 14px;
+  }
+  .scan-log div{color:#8ef2d3;font-size:13.5px;font-weight:600;line-height:2;transition:opacity .3s}
+  .scan-log div.warn{color:var(--yellow)}
+  .progress{margin-top:16px}
+  .pbar{height:18px;background:#fff;border-radius:99px;overflow:hidden;border:2.5px solid var(--ink)}
+  .pbar i{display:block;height:100%;width:0%;border-radius:99px;
+    background:repeating-linear-gradient(-45deg,var(--green) 0 12px,#00cf9e 12px 24px);
+    transition:width .35s ease}
+  .ptext{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--ink-soft);margin-top:8px}
+
+  /* ============ 报告单 ============ */
+  #screen-report{padding-top:22px}
+  .report{padding:24px 16px 30px;position:relative;overflow:hidden}
+  .rp-head{text-align:center;padding-bottom:6px}
+  .rp-head .hosp{font-size:29px;font-weight:900;letter-spacing:.04em}
+  .rp-head .title-badge{
+    display:inline-block;margin-top:10px;background:var(--ink);color:#fff;
+    font-size:14px;letter-spacing:.35em;text-indent:.35em;padding:7px 18px;border-radius:99px;font-weight:800;
+  }
+  .rp-pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px;padding-bottom:16px;border-bottom:2.5px dashed #e8ddca}
+  .rp-pills span{
+    background:var(--bg);border:2px solid var(--ink);border-radius:99px;
+    font-size:13.5px;font-weight:700;padding:5px 13px;
+  }
+  .rp-sec{margin-top:24px}
+  .rp-sec>h4{font-size:19px;font-weight:900;display:flex;align-items:center;gap:8px;margin-bottom:13px}
+  .rp-sec>h4 .tag{
+    font-size:11px;background:var(--green-soft);color:#067a5e;border:1.5px solid #067a5e;
+    padding:2px 9px;border-radius:99px;letter-spacing:.1em;font-weight:800;
+  }
+
+  .diag-box{
+    border:2.5px solid var(--ink);border-radius:20px;padding:22px 16px;text-align:center;
+    background:var(--coral-soft);position:relative;box-shadow:4px 5px 0 rgba(47,43,58,.55);
+  }
+  .diag-box .confirm{
+    position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-3deg);
+    background:var(--coral);color:#fff;font-size:13px;font-weight:900;letter-spacing:.2em;
+    border:2px solid var(--ink);border-radius:99px;padding:4px 16px;box-shadow:2px 3px 0 var(--shadow);
+  }
+  .diag-box .dx{font-size:25px;font-weight:900;color:#d63a32;line-height:1.5;margin-top:6px}
+  .diag-box .dx2{font-size:14.5px;color:var(--ink-soft);margin-top:12px;font-weight:600;line-height:1.8}
+  .diag-box .dx2 em{
+    font-style:normal;color:var(--ink);background:#fff;border:1.5px solid var(--ink);
+    border-radius:99px;padding:2px 10px;display:inline-block;margin:3px 2px;font-size:13px;font-weight:700;
+  }
+
+  .lab-item{padding:15px 4px 13px;border-bottom:2px dashed #eee3d0}
+  .lab-item:last-child{border-bottom:none}
+  .lab-top{display:flex;align-items:center;gap:9px}
+  .lab-top .emoji{font-size:22px;flex:none}
+  .lab-top .name{font-size:16.5px;font-weight:800;flex:1;min-width:0}
+  .lab-top .val{font-size:20px;font-weight:900;white-space:nowrap}
+  .lab-item.abn .val{color:var(--coral)}
+  .lab-item:not(.abn) .val{color:var(--green)}
+  .lab-bar{
+    margin-top:10px;height:14px;background:#f3ecdd;border:2px solid var(--ink);
+    border-radius:99px;overflow:hidden;
+  }
+  .lab-bar i{display:block;height:100%;border-radius:99px;width:0;transition:width .8s cubic-bezier(.2,.8,.3,1)}
+  .lab-item.abn .lab-bar i{background:repeating-linear-gradient(-45deg,var(--coral) 0 10px,#ff7a72 10px 20px)}
+  .lab-item:not(.abn) .lab-bar i{background:repeating-linear-gradient(-45deg,var(--green) 0 10px,#00cf9e 10px 20px)}
+  .lab-note{margin-top:8px;font-size:13.5px;color:var(--ink-soft);font-weight:600;line-height:1.7}
+  .lab-note b{color:var(--ink);font-weight:800}
+  .labs-foot{
+    margin-top:14px;font-size:13.5px;font-weight:600;color:var(--ink-soft);
+    background:var(--yellow-soft);border:2px dashed var(--ink);border-radius:14px;padding:10px 14px;line-height:1.8;
+  }
+
+  .note-item{display:flex;gap:10px;margin-bottom:14px;align-items:flex-start}
+  .note-item:last-child{margin-bottom:0}
+  .note-avatar{
+    flex:none;width:44px;height:44px;border-radius:14px;background:var(--green-soft);
+    border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:24px;
+    box-shadow:2px 3px 0 rgba(47,43,58,.4);
+  }
+  .note-bubble{
+    background:#fff;border:2.5px solid var(--ink);border-radius:5px 18px 18px 18px;
+    padding:13px 15px;font-size:15.5px;line-height:1.85;box-shadow:3px 4px 0 rgba(47,43,58,.35);
+    font-weight:550;
+  }
+  .note-bubble b{background:linear-gradient(transparent 60%,var(--yellow) 60%)}
+
+  .rx-item{
+    display:flex;gap:12px;align-items:flex-start;background:#fff;
+    border:2.5px solid var(--ink);border-radius:18px;padding:14px 15px;margin-bottom:12px;
+    box-shadow:3px 4px 0 rgba(47,43,58,.35);
+  }
+  .rx-item:last-child{margin-bottom:0}
+  .rx-item .pill{flex:none;font-size:26px;line-height:1.3}
+  .rx-item .med{font-size:16.5px;font-weight:900}
+  .rx-item .usage{font-size:14px;color:var(--ink-soft);font-weight:600;margin-top:3px;line-height:1.75}
+
+  .referral{
+    margin-top:26px;background:var(--yellow-soft);border:2.5px solid var(--ink);border-radius:20px;
+    padding:20px 16px;position:relative;box-shadow:4px 5px 0 rgba(47,43,58,.55);
+  }
+  .referral .rib{
+    position:absolute;top:-13px;right:14px;background:var(--yellow);border:2px solid var(--ink);
+    border-radius:99px;font-size:13px;font-weight:900;letter-spacing:.15em;padding:3px 14px;
+    transform:rotate(3deg);box-shadow:2px 3px 0 var(--shadow);
+  }
+  .referral h5{font-size:19px;font-weight:900;margin-bottom:8px}
+  .referral p{font-size:15px;line-height:1.9;font-weight:600;color:#5c5340}
+  .referral p b{color:var(--ink);background:linear-gradient(transparent 60%,var(--yellow) 60%)}
+  .referral .ref-cta{
+    display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;
+    background:var(--ink);color:var(--yellow);text-decoration:none;border:2.5px solid var(--ink);
+    border-radius:16px;padding:15px 10px;font-size:16px;font-weight:900;
+    box-shadow:0 5px 0 rgba(47,43,58,.45);
+  }
+  .referral .ref-cta:active{transform:translateY(3px);box-shadow:none}
+
+  .stamp{
+    position:absolute;right:10px;bottom:6px;width:108px;height:108px;pointer-events:none;
+    opacity:0;transform:rotate(-14deg) scale(2.2);z-index:5;
+  }
+  .stamp.on{animation:stampIn .45s cubic-bezier(.2,1.6,.4,1) .5s forwards}
+  @keyframes stampIn{to{opacity:.9;transform:rotate(-14deg) scale(1)}}
+  .rp-footer{
+    margin-top:26px;border-top:2.5px dashed #e8ddca;padding-top:14px;
+    font-size:12.5px;color:var(--ink-soft);line-height:1.9;font-weight:500;
+  }
+  .rp-footer .sign{font-size:14.5px;color:var(--ink);margin-bottom:6px;font-weight:800;display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px}
+  .report-actions{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+  .again{display:block;width:100%;text-align:center;margin-top:16px;color:var(--ink-soft);font-size:15px;
+    font-weight:700;background:none;border:none;cursor:pointer;text-decoration:underline;font-family:inherit;padding:8px}
+
+  @media (max-width:374px){
+    .hero-card h1{font-size:37px}
+    .diag-box .dx{font-size:21px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= 首页 ================= -->
+  <section class="screen active" id="screen-hero">
+    <span class="float-emoji" style="left:2%;top:8px">💊</span>
+    <span class="float-emoji" style="right:4%;top:60px;animation-delay:.8s">🩺</span>
+    <span class="float-emoji" style="left:6%;top:290px;animation-delay:1.4s">🩹</span>
+    <span class="float-emoji" style="right:2%;top:330px;animation-delay:.4s">🚑</span>
+
+    <div class="sticker hero-card">
+      <div class="cross-badge"></div>
+      <h1>简历急诊科</h1>
+      <div class="en">RESUME ER · 24H</div>
+      <div class="slogan">专治简历疑难杂症<br><b>不挂科，只挂号</b></div>
+    </div>
+
+    <div class="marquee"><div class="marquee-track" id="ledTrack"></div></div>
+
+    <div class="sticker board">
+      <h3>📢 今日门诊公告</h3>
+      <div class="board-row"><span>🧾 今日接诊简历</span><b id="statToday">—</b></div>
+      <div class="board-row"><span>🎖️ 确诊「精通滥用综合征」</span><b id="statJt">—</b></div>
+      <div class="board-row"><span>🤖 ATS 机器人当场读不下去</span><b id="statAts">—</b></div>
+      <div class="board-row"><span>💪 抢救成功率</span><b>3.2%（在努力了）</b></div>
+    </div>
+
+    <div class="hero-cta">
+      <button class="btn btn-red bounce" onclick="goForm()">🏥 立即挂号（免费）</button>
+    </div>
+    <p class="hero-note">需自备简历一份 · 玻璃心患者请在家属陪同下就诊<br>🤐 病历绝不外传，全程本地阅片</p>
+  </section>
+
+  <!-- ================= 挂号单 ================= -->
+  <section class="screen" id="screen-form">
+    <div class="sticker ticket" id="ticketCard">
+      <div class="ticket-head">
+        <h2>🎫 门诊挂号单</h2>
+        <div class="ticket-no" id="ticketNo">NO.A000</div>
+      </div>
+      <p class="ticket-sub">简历急诊科 · 分诊台</p>
+
+      <div class="field">
+        <label>🙋 患者姓名</label>
+        <p class="hint">写昵称就行，会打印在报告单上</p>
+        <input type="text" id="patientName" maxlength="12" placeholder="例：待业小王 / Offer绝缘体">
+      </div>
+
+      <div class="field">
+        <label>🩹 主诉（求职方向）</label>
+        <p class="hint">哪里不舒服？</p>
+        <div class="chips" id="dirChips">
+          <button class="chip on" data-v="互联网/大厂">💻 互联网/大厂</button>
+          <button class="chip" data-v="金融/咨询">🏦 金融/咨询</button>
+          <button class="chip" data-v="快消/市场">🛍️ 快消/市场</button>
+          <button class="chip" data-v="国企/考公">🏛️ 国企/考公</button>
+          <button class="chip" data-v="海归回国求职">✈️ 海归回国</button>
+          <button class="chip" data-v="还没想好">🤷 还没想好</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>📋 病历材料（简历全文）</label>
+        <p class="hint">支持 PDF / Word（docx）/ txt，或直接把文字粘贴进来</p>
+        <textarea id="resumeText" placeholder="把简历文字粘贴进来，或用下面的按钮直接上传文件。&#10;&#10;放心，本院设备本地阅片，内容不上传、不外传。"></textarea>
+        <div class="upload-row">
+          <button class="btn btn-white" id="uploadBtn" onclick="document.getElementById('fileInput').click()">📎 上传简历（PDF / Word / txt）</button>
+          <button class="btn btn-yellow" onclick="useSample()">🧪 没带简历？用典型病例试试</button>
+          <input type="file" id="fileInput" accept=".txt,.md,.pdf,.docx,.doc" hidden>
+        </div>
+      </div>
+
+      <div class="form-cta">
+        <button class="btn btn-green" onclick="submitForm()">🎫 取号就诊</button>
+      </div>
+      <p class="privacy">* 纯本地阅片，简历内容不会离开你的浏览器<br>* 诊断结果仅供娱乐与自省，笑就完了</p>
+    </div>
+  </section>
+
+  <!-- ================= CT 扫描 ================= -->
+  <section class="screen" id="screen-scan">
+    <div class="sticker ct-card">
+      <div class="ct-title">
+        <h2>🩻 CT 室 · 3 号机</h2>
+        <div class="rec">SCANNING</div>
+      </div>
+      <div class="ct-frame">
+        <div class="ct-grid"></div>
+        <div class="ct-doc"><i></i><i style="width:38%"></i><i></i><i></i><i style="width:44%"></i><i></i><i></i></div>
+        <div class="scanline"></div>
+      </div>
+      <svg class="ecg" viewBox="0 0 640 44" preserveAspectRatio="none">
+        <polyline points="0,26 60,26 78,26 88,8 98,40 108,20 118,26 200,26 218,26 228,8 238,40 248,20 258,26 340,26 358,26 368,8 378,40 388,20 398,26 480,26 498,26 508,8 518,40 528,20 538,26 640,26"/>
+      </svg>
+      <div class="scan-log" id="scanLog"></div>
+      <div class="progress">
+        <div class="pbar"><i id="pbarFill"></i></div>
+        <div class="ptext"><span id="pStage">建立病历档案</span><span id="pPct">0%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 报告单 ================= -->
+  <section class="screen" id="screen-report">
+    <div class="sticker report" id="reportCard">
+      <svg class="stamp" id="stampSvg" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="55" fill="none" stroke="#ff5d55" stroke-width="4"/>
+        <circle cx="60" cy="60" r="40" fill="none" stroke="#ff5d55" stroke-width="1.5"/>
+        <path id="stampArc" d="M 60 60 m -47 0 a 47 47 0 1 1 94 0 a 47 47 0 1 1 -94 0" fill="none"/>
+        <text fill="#ff5d55" font-size="12.5" font-weight="bold" letter-spacing="3.5">
+          <textPath href="#stampArc" startOffset="0%">简历急诊科诊断专用章 · RESUME ER ·</textPath>
+        </text>
+        <text x="60" y="55" text-anchor="middle" fill="#ff5d55" font-size="22" font-weight="900">已阅</text>
+        <text x="60" y="76" text-anchor="middle" fill="#ff5d55" font-size="11" font-weight="700">建议抢救</text>
+      </svg>
+
+      <div class="rp-head">
+        <div class="hosp">🏥 简历急诊科</div>
+        <div class="title-badge">检 验 报 告 单</div>
+      </div>
+
+      <div class="rp-pills" id="rpInfo"></div>
+
+      <div class="rp-sec">
+        <h4>🚨 临床诊断 <span class="tag">DIAGNOSIS</span></h4>
+        <div class="diag-box">
+          <div class="confirm">经 检 查 确 诊</div>
+          <div class="dx" id="dxMain"></div>
+          <div class="dx2" id="dxSub"></div>
+        </div>
+      </div>
+
+      <div class="rp-sec">
+        <h4>🧪 检验指标 <span class="tag">LAB RESULTS</span></h4>
+        <div id="labsList"></div>
+        <div class="labs-foot">📌 红色为异常项。请保持冷静——全国 327 万应届生跟你一个病房。</div>
+      </div>
+
+      <div class="rp-sec">
+        <h4>🧑‍⚕️ 罗大夫查房 <span class="tag">DOCTOR'S NOTES</span></h4>
+        <div id="docNotes"></div>
+      </div>
+
+      <div class="rp-sec">
+        <h4>💊 处方笺 <span class="tag">Rp.</span></h4>
+        <div id="rxList"></div>
+
+        <div class="referral">
+          <div class="rib">⚠ 转诊单</div>
+          <h5>疑难杂症，本院治不了</h5>
+          <p id="referralText"></p>
+          <a class="ref-cta" href="#" onclick="return gotoQianli()">🚑 免费转诊「潜历」专科门诊</a>
+        </div>
+      </div>
+
+      <div class="rp-footer">
+        <div class="sign"><span>审核医师：罗大夫 🧑‍⚕️（HR-007）</span><span id="rpDate"></span></div>
+        本报告仅供娱乐与自我审视，不构成任何医疗建议或人身评价。病情有反复属正常现象，复检请点击「再挂一号」。技术支持：潜历
+      </div>
+    </div>
+
+    <div class="report-actions">
+      <button class="btn btn-red" onclick="saveCard()">💾 保存病历卡（发朋友圈）</button>
+      <button class="btn btn-white" onclick="copyShare()">📋 复制吐槽文案</button>
+    </div>
+    <button class="again" onclick="restart()">病没治好？再挂一号 →</button>
+  </section>
+
+</div>
+
+<div id="callOverlay">
+  <div class="call-card">
+    <div style="font-size:40px">📣</div>
+    <div class="callNo" id="callNo">A 0 7 3</div>
+    <p>请 <span id="callName"></span><br>前往 <b style="color:var(--coral)">3 号 CT 室</b></p>
+    <p class="tip">· 请勿携带玻璃心进入检查室 ·</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="shareCanvas" width="750" height="1180" hidden></canvas>
+
+<script>
+/* ============================================================
+   简历急诊科 · 吐槽引擎
+   规则 + 词库 + 种子随机：同一份简历，永远同一份报告（像仪器，不像AI）
+============================================================ */
+
+/* ---------- 种子随机 ---------- */
+function xmur3(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return (h^=h>>>16)>>>0}}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rng=Math.random;
+const pick=(arr)=>arr[Math.floor(rng()*arr.length)];
+const rint=(a,b)=>a+Math.floor(rng()*(b-a+1));
+
+/* ---------- 全局状态 ---------- */
+const S={name:'',dir:'互联网/大厂',text:'',report:null};
+
+/* ---------- 首页动态数字 ---------- */
+(function(){
+  const day=Math.floor(Date.now()/864e5);
+  const r=mulberry32(day*7919);
+  const today=3200+Math.floor(r()*1800);
+  document.getElementById('statToday').textContent=today.toLocaleString()+' 份';
+  document.getElementById('statJt').textContent=Math.floor(today*0.61).toLocaleString()+' 例';
+  document.getElementById('statAts').textContent=Math.floor(today*0.44).toLocaleString()+' 次';
+  const led='🏥 欢迎光临简历急诊科 💊 秋招高峰期，请提前挂号 🎖️ 温馨提示：「精通」不是形容词，是承诺 🧑‍⚕️ 今日专家号：罗大夫（看过 20 万份简历，治好 3 份）🚫 本院不设熟人挂号，HR 也一样 ';
+  document.getElementById('ledTrack').textContent=led+led;
+})();
+
+/* ---------- 界面流转 ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0})}
+function goForm(){
+  document.getElementById('ticketNo').textContent='NO.A'+String(rint(1,999)).padStart(3,'0');
+  show('screen-form');
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+
+document.getElementById('dirChips').addEventListener('click',e=>{
+  const c=e.target.closest('.chip');if(!c)return;
+  document.querySelectorAll('#dirChips .chip').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on');S.dir=c.dataset.v;
+});
+/* ---------- 文件上传与解析（PDF / docx / txt，全程本地） ---------- */
+const LIB={
+  pdf:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+  pdfWorker:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+  jszip:'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+};
+function loadScript(src){return new Promise((res,rej)=>{
+  const s=document.createElement('script');s.src=src;
+  s.onload=res;s.onerror=()=>rej(new Error('lib'));document.head.appendChild(s);
+})}
+let _pdfReady=null,_zipReady=null;
+function ensurePdf(){
+  if(window.pdfjsLib){return Promise.resolve()}
+  if(!_pdfReady)_pdfReady=loadScript(LIB.pdf).then(()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=LIB.pdfWorker});
+  return _pdfReady;
+}
+function ensureZip(){
+  if(window.JSZip){return Promise.resolve()}
+  if(!_zipReady)_zipReady=loadScript(LIB.jszip);
+  return _zipReady;
+}
+async function extractPdf(buf){
+  await ensurePdf();
+  const doc=await pdfjsLib.getDocument({data:buf}).promise;
+  let out='';
+  for(let i=1;i<=doc.numPages;i++){
+    const tc=await (await doc.getPage(i)).getTextContent();
+    out+=tc.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join('')+'\n';
+  }
+  return out;
+}
+async function extractDocx(buf){
+  await ensureZip();
+  const zip=await JSZip.loadAsync(buf);
+  const entry=zip.file('word/document.xml');
+  if(!entry)throw new Error('empty');
+  const xml=await entry.async('string');
+  return xml
+    .replace(/<w:tab[^>]*\/>/g,'\t').replace(/<w:br[^>]*\/>/g,'\n')
+    .replace(/<\/w:p>/g,'\n').replace(/<[^>]+>/g,'')
+    .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+    .replace(/&quot;/g,'"').replace(/&apos;/g,"'")
+    .replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(n));
+}
+document.getElementById('fileInput').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  e.target.value='';
+  const ext=(f.name.split('.').pop()||'').toLowerCase();
+  const ta=document.getElementById('resumeText');
+  const btn=document.getElementById('uploadBtn');
+  const busy=on=>{btn.disabled=on;btn.textContent=on?'🔬 仪器阅片中…':'📎 上传简历（PDF / Word / txt）'};
+  try{
+    let txt='';
+    if(ext==='txt'||ext==='md'){
+      txt=await f.text();
+    }else if(ext==='pdf'){
+      busy(true);toast('🩻 正在给 PDF 拍片…');
+      txt=await extractPdf(await f.arrayBuffer());
+    }else if(ext==='docx'){
+      busy(true);toast('📄 正在拆 Word 封条…');
+      txt=await extractDocx(await f.arrayBuffer());
+    }else if(ext==='doc'){
+      toast('老式 .doc 仪器读不动：请另存为 PDF 或 .docx，或直接粘贴文字');return;
+    }else{
+      toast('不认识的格式，请上传 PDF / Word(docx) / txt');return;
+    }
+    if(txt.replace(/\s/g,'').length<30)throw new Error('empty');
+    ta.value=txt.trim();
+    toast('病历材料已接收 ✓ 共读取 '+txt.replace(/\s/g,'').length+' 字');
+  }catch(err){
+    if(err.message==='empty')toast('这份文件像是扫描件/空文件，仪器认字不认图，请直接粘贴文字');
+    else if(err.message==='lib')toast('解析组件加载失败（可能没网），请直接粘贴文字');
+    else toast('解析失败了，文件可能加密或损坏，请直接粘贴文字');
+  }finally{busy(false)}
+});
+
+/* ---------- 示例病例 ---------- */
+function useSample(){
+  document.getElementById('resumeText').value=
+`王小明
+求职意向：产品经理 / 运营
+
+教育背景
+University of Melbourne  Master of Information Systems  2023.02 - 2024.12
+GPA 3.4 / 4.0，曾获校级奖学金
+某双非大学  管理学学士  2019 - 2023
+
+实习经历
+某互联网公司  产品实习生  2024.06 - 2024.09
+· 负责竞品分析，参与产品需求评审，协助产品经理完成日常工作
+· 负责用户调研，沉淀方法论，为团队赋能，形成完整闭环
+· 参与设计新功能，上线后数据显著提升
+
+校园经历
+学生会外联部 部长
+· 负责联系赞助商，组织多场大型活动，锻炼了沟通能力
+
+技能证书
+精通 Office 办公软件（Word / Excel / PPT）
+精通 Python、SQL，熟悉 Axure、Figma
+精通英语，雅思 7.0
+
+自我评价
+本人性格开朗，吃苦耐劳，抗压能力强，具有良好的团队合作精神，学习能力强，责任心强。`;
+  if(!document.getElementById('patientName').value)document.getElementById('patientName').value='典型病例·小王';
+  toast('已载入典型病例，病情较重，请做好心理准备');
+}
+
+/* ---------- 提交 ---------- */
+function submitForm(){
+  const name=document.getElementById('patientName').value.trim()||'无名氏患者';
+  const text=document.getElementById('resumeText').value.trim();
+  if(text.replace(/\s/g,'').length<80){
+    document.getElementById('ticketCard').classList.add('shake');
+    setTimeout(()=>document.getElementById('ticketCard').classList.remove('shake'),450);
+    toast('病历太薄了，仪器读不出来（至少粘 80 个字）');
+    return;
+  }
+  S.name=name;S.text=text;
+  const seedFn=xmur3(text+name);rng=mulberry32(seedFn());
+  S.report=analyze(text,name,S.dir);
+  // 叫号
+  const ov=document.getElementById('callOverlay');
+  document.getElementById('callNo').textContent='A '+String(rint(10,99))+' '+String(rint(1,9));
+  document.getElementById('callName').textContent=name;
+  ov.classList.add('show');
+  setTimeout(()=>{ov.classList.remove('show');show('screen-scan');runScan()},2000);
+}
+
+/* ---------- 扫描动画 ---------- */
+function runScan(){
+  const logs=[
+    ['建立病历档案','📁 正在建立病历档案…'],
+    ['展开简历','📄 检测到简历 1 份，正在展开…展开成功'],
+    ['浓度检测','🎖️ 正在扫描「精通」的真实浓度…'],
+    ['责任溯源','🕵️ 检测到多处「负责」，正在确认到底谁在负责…'],
+    ['大数据比对','📊 正在与全国 3,271,842 份应届生简历比对…'],
+    ['ATS 试读','🤖 ATS 机器人试图读取您的简历……失败了 1 次','warn'],
+    ['含水量测定','💧 正在测量简历含水量…数值超出量程，已切换大量程档','warn'],
+    ['请示上级','📞 结果存在争议，正在请示主任医师…'],
+    ['生成报告','🖨️ 报告生成中，请保持呼吸，不要讲话…'],
+  ];
+  const logBox=document.getElementById('scanLog');logBox.innerHTML='';
+  const fill=document.getElementById('pbarFill'),pct=document.getElementById('pPct'),stage=document.getElementById('pStage');
+  let i=0;
+  const step=()=>{
+    if(i>=logs.length){
+      fill.style.width='100%';pct.textContent='100%';stage.textContent='报告已生成';
+      setTimeout(showReport,700);return;
+    }
+    const [st,msg,cls]=logs[i];
+    const d=document.createElement('div');d.textContent=msg;if(cls)d.className=cls;
+    d.style.opacity='0';logBox.appendChild(d);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.opacity='1'}));
+    while(logBox.children.length>4)logBox.removeChild(logBox.firstChild);
+    const p=Math.round((i+1)/logs.length*96);
+    fill.style.width=p+'%';pct.textContent=p+'%';stage.textContent=st;
+    i++;setTimeout(step,i<3?650:820);
+  };
+  step();
+}
+
+/* ============================================================
+   分析引擎
+============================================================ */
+function analyze(text,name,dir){
+  const t=text;
+  const clean=t.replace(/\s/g,'');
+  const len=clean.length;
+  const cnt=re=>(t.match(re)||[]).length;
+
+  const jingtong=cnt(/精通/g);
+  const shuxi=cnt(/熟悉/g);
+  const fuze=cnt(/负责/g);
+  const canyu=cnt(/参与/g)+cnt(/协助/g)+cnt(/配合/g);
+  const niuma=+( (fuze+canyu)/Math.max(len,1)*1000 ).toFixed(1);
+
+  const heihuaWords=['赋能','闭环','抓手','沉淀','对齐','颗粒度','打法','链路','组合拳','底层逻辑','方法论','拉通','倒逼','心智','降本增效','私域','漏斗'];
+  const heihua=heihuaWords.filter(w=>t.includes(w));
+
+  const clicheWords=['吃苦耐劳','抗压能力','抗压性强','团队合作','团队协作','性格开朗','积极向上','责任心强','学习能力强','沟通能力强','认真负责','踏实肯干','乐观开朗','执行力强','善于沟通'];
+  const cliche=clicheWords.filter(w=>t.includes(w));
+
+  const office=/(office|办公软件|word\s*[\/、]?\s*excel|三件套)/i.test(t);
+
+  const bigcoWords=['腾讯','阿里','字节','抖音','美团','百度','京东','网易','华为','小米','拼多多','快手','滴滴','哔哩','B站','小红书','蚂蚁','高盛','麦肯锡','贝恩','德勤','普华永道','安永','毕马威','中金','中信','招商','Tencent','Alibaba','ByteDance','Google','Microsoft','Meta','Amazon','Goldman','McKinsey','Deloitte','PwC','KPMG','EY'];
+  const bigco=[...new Set(bigcoWords.filter(w=>t.includes(w)))];
+
+  const overseasWords=['留学','海外','交换','exchange','University','College','TOEFL','托福','IELTS','雅思','GRE','GMAT','QS','海归','访学','Bachelor','Master','MSc','BSc','Melbourne','Sydney','London','Manchester','NYU','UCL','Boston'];
+  const overseasHits=overseasWords.filter(w=>t.includes(w));
+  const isOverseas=overseasHits.length>=2 || dir==='海归回国求职';
+
+  const gpaM=t.match(/GPA[^\d]{0,5}([0-4](?:\.\d{1,2})?)/i);
+  const gpa=gpaM?parseFloat(gpaM[1]):null;
+
+  const hasClub=/学生会|社团|外联|文艺部|宣传部|志愿者协会/.test(t);
+  const hasIelts=/雅思|IELTS|托福|TOEFL/i.test(t);
+
+  // 量化率：像经历的行里含具体数字的比例
+  const lines=t.split(/\n+/).map(l=>l.trim()).filter(l=>l.length>=10);
+  const bulletLines=lines.filter(l=>/负责|参与|完成|组织|设计|开发|运营|撰写|策划|协助|搭建|实习|·|•|-/.test(l));
+  const base=Math.max(bulletLines.length,1);
+  const quantLines=bulletLines.filter(l=>/\d+(\.\d+)?\s*(%|％|万|亿|人|次|个|倍|元|篇|场|页|家|单|k|K|w|W|\+)/.test(l));
+  const quantRate=Math.round(quantLines.length/base*100);
+
+  // 废话浓度
+  let bs=cliche.length*9+heihua.length*5+(office?8:0)+Math.max(jingtong-1,0)*6+Math.max(0,Math.round((niuma-6)*2));
+  bs=Math.min(99,Math.max(4,bs+rint(-3,4)));
+
+  // ATS / JD（钩子指标）
+  const ats=Math.max(17,Math.min(64, 58-cliche.length*3-Math.max(jingtong-1,0)*4-(len>1500?9:0)+rint(-6,6)));
+  const jd=Math.max(9,Math.min(41, 34-heihua.length*2-(quantRate<20?8:0)+rint(-5,5)));
+
+  const d={jingtong,shuxi,fuze,canyu,niuma,heihua,cliche,office,bigco,overseasHits,isOverseas,gpa,hasClub,hasIelts,len,quantRate,bs,ats,jd,dir,name};
+  d.diag=makeDiagnosis(d);
+  d.labs=makeLabs(d);
+  d.notes=makeNotes(d);
+  d.rx=makeRx(d);
+  d.no='RE-'+String(xmur3(S.text)()).slice(0,8);
+  return d;
+}
+
+/* ---------- 确诊 ---------- */
+function makeDiagnosis(d){
+  const cands=[];
+  if(d.jingtong>=3)cands.push('重度「精通」滥用综合征');
+  if(d.heihua.length>=3)cands.push('互联网黑话中毒（Ⅱ期）');
+  if(d.niuma>=10&&d.fuze+d.canyu>=5)cands.push('牛马前置综合征（实习获得性）');
+  if(d.quantRate<20&&d.len>350)cands.push('空话性贫血（缺数字型）');
+  if(d.isOverseas&&d.bigco.length===0)cands.push('海归水土不服（观察期）');
+  if(d.office&&d.jingtong>=1)cands.push('Office 三件套依赖症');
+  if(d.cliche.length>=3)cands.push('自我评价模板化增生');
+  if(d.len>1500)cands.push('简历性肥胖（Ⅱ度）');
+  if(d.len<350)cands.push('简历性营养不良');
+  if(cands.length===0)cands.push('未见明显器质性病变，但也未见明显亮点');
+  return {main:cands[0],subs:cands.slice(1,3)};
+}
+
+/* ---------- 化验单 ---------- */
+function makeLabs(d){
+  const rows=[];
+  const row=(emoji,name,val,ref,flag,note,pct)=>rows.push({emoji,name,val,ref,flag,note,pct:Math.max(4,Math.min(100,pct))});
+
+  row('🎖️','「精通」滥用度',d.jingtong+' 处','≤ 1 处',d.jingtong>1?'↑':null,
+    d.jingtong>1?'按此标准可直接申报院士':(d.jingtong===1?'剂量合理，继续保持':'零精通，反而真诚'),d.jingtong*25);
+  row('🐂','牛马指数',d.niuma+' ‰','< 8 ‰',d.niuma>=8?'↑':null,
+    d.niuma>=8?'一股任劳任怨的气息扑面而来':'尚在可雇佣范围',d.niuma/20*100);
+  row('🫧','废话浓度',d.bs+' %','< 15 %',d.bs>=15?'↑':null,
+    d.bs>=40?'建议挤水后再送检':(d.bs>=15?'轻度注水，可救':'干货型选手，罕见'),d.bs);
+  row('🗣️','互联网黑话残留',d.heihua.length+' 项','0 项',d.heihua.length>0?'↑':null,
+    d.heihua.length?('检出：'+d.heihua.slice(0,3).join('、')):'未检出，口齿清晰',d.heihua.length*20);
+  row('🔢','成果量化率',d.quantRate+' %','≥ 40 %',d.quantRate<40?'↓':null,
+    d.quantRate<20?'成果全靠「显著提升」意念支撑':(d.quantRate<40?'数字略缺，轻度贫血':'数据充盈，HR狂喜'),d.quantRate);
+  if(d.bigco.length)row('🏢','大厂含量','检出','多多益善',null,'含金量待面试复核（'+d.bigco.slice(0,2).join('、')+'）',d.bigco.length*30);
+  if(d.isOverseas)row('✈️','海归浓度',Math.min(98,d.overseasHits.length*16+rint(8,20))+' %','适量即可','↑','校名 QS 排名请随餐标注',Math.min(98,d.overseasHits.length*16+10));
+  row('🤖','ATS 机读通过率',d.ats+' %','≥ 80 %','↓','机器人已阅并流泪，详见转诊单',d.ats);
+  row('🎯','JD 匹配对齐度',d.jd+' %','≥ 70 %','↓','通用型简历：谁都不针对，谁也不心动',d.jd);
+  row('⚖️','简历体重',d.len+' 字','600~900 字',d.len>900?'↑':(d.len<600?'↓':null),
+    d.len>1500?'确诊回忆录':(d.len<350?'确诊便签':(d.len>900?'建议减脂':(d.len<600?'建议增重':'体态标准'))),d.len/15);
+  return rows;
+}
+
+/* ---------- 医师意见 ---------- */
+function makeNotes(d){
+  const notes=[];
+  if(d.jingtong>=2)notes.push(pick([
+    `全文检测到 <b>${d.jingtong} 个「精通」</b>。按国际惯例，「精通」意味着可以当场手搓演示——建议保留最能打的 1 个，其余降级为「熟悉」，给面试留一条活路。`,
+    `<b>${d.jingtong} 个「精通」</b>同时出现，本科室上一次见到这种浓度，患者是位工作二十年的架构师。建议核实是否为误诊，或误投了别人的简历。`
+  ]));
+  if(d.fuze+d.canyu>=4)notes.push(pick([
+    `检测到 <b>${d.fuze} 个「负责」</b>和 <b>${d.canyu} 个「参与 / 协助」</b>，但没有一次说清楚结果如何。这种「我负责过，但天知道结果」的叙事，是本科室最常见的送检样本。`,
+    `「负责」「参与」「协助」轮番上阵，唯独不见一个结局。您的每段经历都像电视剧断更在最后一集，HR 看完只想问：<b>所以呢？</b>`
+  ]));
+  if(d.heihua.length>=2)notes.push(
+    `黑话残留检出：<b>${d.heihua.slice(0,4).join('、')}</b>。您的简历已初步具备大厂中层的味道——问题是应届生简历里冒出中层味，HR 只会怀疑注水。建议用人话冲洗患处，例如「赋能」→「帮了忙」。`
+  );
+  if(d.office)notes.push(pick([
+    `「精通 Office 办公软件」——恭喜，您与<b>全国 97.3% 的应届生</b>在这一行字上灵魂共振。这句话的信息量约等于「会呼吸」，建议改写成您用 Excel 干成过的最狠的一件事。`,
+    `技能栏检出 Office 三件套。放心，没人怀疑您不会用 Word，就像没人会在简历上写「识字」。此行建议出院时留在病房。`
+  ]));
+  if(d.quantRate<25&&d.len>350)notes.push(
+    `成果量化率仅 <b>${d.quantRate}%</b>，所有成绩都停留在「显著提升」「效果良好」的玄学状态。数字是简历的血红蛋白，您目前属于重度贫血，走两步就喘（被拒两次就 emo）。`
+  );
+  if(d.cliche.length>=2)notes.push(
+    `自我评价检出：<b>${d.cliche.slice(0,4).join('、')}</b>。翻译成 HR 语言约等于「可以加班」。这不是自我评价，是自首书。建议删掉一半，剩下的换成一件有细节的事。`
+  );
+  if(d.isOverseas)notes.push(pick([
+    `检测到海归成分。请注意：您校名的 QS 排名，在部分国内 HR 的认知里约等于<b>薛定谔的猫</b>——不标注，就不存在。建议直接在校名后写明「QS 前 X」，别考验缘分。`,
+    `海归浓度偏高。您在国外练就的十八般武艺，回国后首先要过的关卡不是面试官，是一台<b>连中文都读得费劲的 ATS 筛选机器人</b>。它不懂 critical thinking，它只认关键词。`
+  ]));
+  if(d.hasIelts&&d.isOverseas)notes.push(
+    `雅思 / 托福分数放在技能栏没有问题，但它证明的是您能出国，不是您能干活。建议在旁边配一条<b>「用英语干成过的事」</b>，不然它只是一张昂贵的门票存根。`
+  );
+  if(d.gpa!==null){
+    if(d.gpa>=3.7)notes.push(`GPA <b>${d.gpa}</b>，卷学指标达标，属于可以大方示众的数值，建议放到教育经历第一行，别害羞。`);
+    else if(d.gpa<3.0)notes.push(`检测到 GPA <b>${d.gpa}</b> 仍勇敢示众，这份坦诚在临床上非常罕见，令人动容。是否继续保留，请遵医嘱（遵医嘱的意思是：删）。`);
+  }
+  if(d.hasClub)notes.push(
+    `检出学生会 / 社团经历及「锻炼了沟通能力」类表述。据不完全统计，全国每年约有 <b>41 万名外联部部长</b>写下同一句话。建议写清楚拉到几家赞助、多少钱，让您和其他 40.9999 万人拉开差距。`
+  );
+  if(d.bigco.length&&d.canyu>=3)notes.push(
+    `检测到大厂成分（<b>${d.bigco.slice(0,2).join('、')}</b>），但描述写得像签了保密协议——全程「参与」「协助」。建议至少供出一件是您亲手干成的事，否则 HR 会以为您实习三个月主要负责了工位。`
+  );
+  if(d.len>1500)notes.push(`简历净重 <b>${d.len} 字</b>，预计阅读 ${Math.ceil(d.len/400)} 分钟；而 HR 平均只给一份简历 <b>7.4 秒</b>。您交的不是简历，是回忆录，建议减脂到一页。`);
+  if(d.len<350)notes.push(`简历净重仅 <b>${d.len} 字</b>，比您的周末安排还要空旷。仪器一度以为送检的是一张便签。`);
+
+  const fallback=[
+    `整体版式工整，看得出是位认真的人。认真的人写出让人记不住的简历，才是本科室最心痛的病例——病不重，就是<b>没有生命体征（亮点）</b>。`,
+    `您的简历没有硬伤，这本身就是最大的问题：HR 每天划过两百份「没有硬伤」的简历，一份都想不起来。建议制造一处<b>让人停下来的地方</b>。`
+  ];
+  while(notes.length<3)notes.push(fallback[notes.length%2]);
+  return notes.slice(0,5);
+}
+
+/* ---------- 处方 ---------- */
+function makeRx(d){
+  const rx=[];
+  if(d.quantRate<40)rx.push(['💊','量化维生素 D3','每段经历随餐配服 1~2 个具体数字；忌与「显著提升」同服。']);
+  if(d.jingtong>1)rx.push(['🩹','「精通」戒断贴','保留 1 处，其余部位外敷「熟悉」；贴后出现心虚属正常戒断反应。']);
+  if(d.heihua.length)rx.push(['🧴','黑话清创包','以人话反复冲洗患处：「赋能」→「帮了忙」，「闭环」→「做完了」，一日三次。']);
+  if(d.fuze+d.canyu>=4)rx.push(['💉','动词强化剂','将「参与 / 协助」替换为「搭建 / 撰写 / 谈成 / 上线」等实义动词，饭前口服。']);
+  if(d.isOverseas)rx.push(['💊','校名字幕胶囊','海外校名后随餐标注「QS 前 X」，可有效缓解 HR 认知盲区。']);
+  if(d.cliche.length>=2)rx.push(['🧯','自首撤回喷雾','对准自我评价连喷三下，「吃苦耐劳」类词条即刻分解。']);
+  if(d.len>1200)rx.push(['🍵','简历减脂茶','每日删除三行没有信息量的句子，直至一页为止。']);
+  rx.push(['👁️','HR 视角滴眼液','滴后以 7 秒 / 份的速度重读自己的简历一遍，体会 HR 的一生。']);
+  return rx.slice(0,4);
+}
+
+/* ---------- 渲染报告 ---------- */
+function showReport(){
+  const d=S.report;
+  const now=new Date();
+  const dateStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+
+  document.getElementById('rpInfo').innerHTML=
+    `<span>🙋 ${esc(d.name)}</span><span>🩹 ${esc(d.dir)}</span>`+
+    `<span>🔢 ${d.no}</span><span>📅 ${dateStr}</span>`;
+
+  document.getElementById('dxMain').textContent='『'+d.diag.main+'』';
+  document.getElementById('dxSub').innerHTML=d.diag.subs.length
+    ?('伴随症状：'+d.diag.subs.map(s=>'<em>'+s+'</em>').join(''))
+    :'暂未发现伴随症状，主病灶已足够精彩';
+
+  document.getElementById('labsList').innerHTML=d.labs.map(r=>
+    `<div class="lab-item ${r.flag?'abn':''}">
+      <div class="lab-top"><span class="emoji">${r.emoji}</span><span class="name">${r.name}</span><span class="val">${r.val} ${r.flag||'✓'}</span></div>
+      <div class="lab-bar"><i data-w="${r.pct}"></i></div>
+      <div class="lab-note">参考 <b>${r.ref}</b> · ${r.note}</div>
+    </div>`
+  ).join('');
+
+  document.getElementById('docNotes').innerHTML=d.notes.map(n=>
+    `<div class="note-item"><div class="note-avatar">🧑‍⚕️</div><div class="note-bubble">${n}</div></div>`
+  ).join('');
+
+  document.getElementById('rxList').innerHTML=d.rx.map(([e,m,u])=>
+    `<div class="rx-item"><span class="pill">${e}</span><div><div class="med">${m}</div><div class="usage">${u}</div></div></div>`
+  ).join('');
+
+  document.getElementById('referralText').innerHTML=
+    `本次检验发现 <b>ATS 机读通过率 ${d.ats}%</b>、<b>JD 匹配对齐度 ${d.jd}%</b>，两项均严重低于健康线。`+
+    `「机器人读不懂、岗位对不上」属结构性疑难杂症，本院设备只能确诊、无法根治。`+
+    `建议转诊 <b>潜历 · AI 简历专科</b>：主治 JD 关键词对齐、ATS 格式矫正、经历重塑手术。`;
+  document.getElementById('rpDate').textContent=dateStr;
+
+  const st=document.getElementById('stampSvg');
+  st.classList.remove('on');void st.getBoundingClientRect();
+  show('screen-report');
+  st.classList.add('on');
+  // 指标条动画
+  requestAnimationFrame(()=>{
+    document.querySelectorAll('.lab-bar i').forEach(el=>{el.style.width=el.dataset.w+'%'});
+  });
+}
+function esc(s){return s.replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]))}
+
+/* ---------- 分享 ---------- */
+function shareText(){
+  const d=S.report;
+  return `刚把简历送去【简历急诊科】抢救，确诊『${d.diag.main}』：废话浓度 ${d.bs}%↑，ATS 机读通过率仅 ${d.ats}%（机器人已阅并流泪）。医生说全国 327 万应届生跟我一个病房。你也来挂个号？`;
+}
+function copyShare(){
+  const link=location.protocol.startsWith('http')?'\n'+location.href:'';
+  const txt=shareText()+link;
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(
+    ()=>toast('吐槽文案已复制，快去发疯 ✓'),
+    ()=>{prompt('手动复制：',txt)}
+  );
+}
+function gotoQianli(){
+  toast('转诊单已开具 → 潜历（上线后替换为真实链接）');
+  // TODO: 上线时替换为潜历落地页链接，例如：
+  // location.href='https://qianli.example.com?from=resume-er';
+  return false;
+}
+function restart(){
+  show('screen-form');
+  goForm();
+}
+
+/* ---------- 病历卡（Canvas 分享图） ---------- */
+function saveCard(){
+  const d=S.report;
+  const cv=document.getElementById('shareCanvas');
+  const ctx=cv.getContext('2d');
+  const W=750,H=1180;
+  const F='-apple-system,"PingFang SC","Hiragino Sans GB",sans-serif';
+  const INK='#2f2b3a';
+
+  // 背景（奶油色 + 波点）
+  ctx.fillStyle='#fff7ea';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(0,179,137,.10)';
+  for(let x=13;x<W;x+=26)for(let y=13;y<H;y+=26){ctx.beginPath();ctx.arc(x,y,2.5,0,7);ctx.fill()}
+
+  // 白色贴纸卡
+  ctx.fillStyle=INK;rr(ctx,46,52,W-84,H-96,26);ctx.fill();
+  ctx.fillStyle='#fffdf8';rr(ctx,38,44,W-84,H-96,26);ctx.fill();
+  ctx.strokeStyle=INK;ctx.lineWidth=5;rr(ctx,38,44,W-84,H-96,26);ctx.stroke();
+
+  // 头部
+  ctx.textAlign='center';ctx.fillStyle=INK;
+  ctx.font=`900 46px ${F}`;ctx.fillText('🏥 简历急诊科',W/2,128);
+  // 黑底徽章
+  ctx.fillStyle=INK;rr(ctx,W/2-128,152,256,44,22);ctx.fill();
+  ctx.fillStyle='#ffcf5c';ctx.font=`800 22px ${F}`;ctx.fillText('检 验 报 告 单',W/2,182);
+
+  // 患者信息
+  ctx.fillStyle=INK;ctx.font=`700 24px ${F}`;ctx.textAlign='left';
+  ctx.fillText(`🙋 ${d.name}`,86,248);
+  ctx.textAlign='right';ctx.fillText(`🩹 ${d.dir}`,W-86,248);
+  ctx.textAlign='left';ctx.fillStyle='#7a7488';ctx.font=`600 19px ${F}`;
+  const now=new Date();
+  ctx.fillText(`编号 ${d.no}`,86,284);
+  ctx.textAlign='right';
+  ctx.fillText(`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`,W-86,284);
+
+  // 确诊贴纸框
+  ctx.fillStyle='#ffe9e7';rr(ctx,74,316,W-148,158,20);ctx.fill();
+  ctx.strokeStyle=INK;ctx.lineWidth=4;rr(ctx,74,316,W-148,158,20);ctx.stroke();
+  ctx.fillStyle='#ff5d55';rr(ctx,W/2-104,300,208,36,18);ctx.fill();
+  ctx.strokeStyle=INK;ctx.lineWidth=3;rr(ctx,W/2-104,300,208,36,18);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font=`900 19px ${F}`;ctx.textAlign='center';
+  ctx.fillText('经 检 查 确 诊',W/2,325);
+  ctx.fillStyle='#d63a32';
+  const dxSize=d.diag.main.length>12?32:38;
+  ctx.font=`900 ${dxSize}px ${F}`;
+  ctx.fillText('『'+d.diag.main+'』',W/2,412);
+
+  // 异常指标
+  const abn=d.labs.filter(r=>r.flag).slice(0,4);
+  let y=540;
+  ctx.textAlign='left';ctx.fillStyle=INK;ctx.font=`900 26px ${F}`;ctx.fillText('🧪 异常指标',74,y);
+  ctx.strokeStyle='#e8ddca';ctx.lineWidth=2;
+  abn.forEach(r=>{
+    y+=56;
+    ctx.fillStyle=INK;ctx.font=`700 23px ${F}`;ctx.fillText(`${r.emoji} ${r.name}`,74,y);
+    ctx.fillStyle='#ff5d55';ctx.font=`900 25px ${F}`;ctx.textAlign='right';
+    ctx.fillText(`${r.val} ${r.flag}`,W-74,y);ctx.textAlign='left';
+    ctx.beginPath();ctx.moveTo(74,y+17);ctx.lineTo(W-74,y+17);ctx.stroke();
+  });
+
+  // 医师意见（第一条，去掉HTML标签）
+  y+=74;
+  ctx.fillStyle=INK;ctx.font=`900 26px ${F}`;ctx.fillText('🧑‍⚕️ 罗大夫查房（节选）',74,y);
+  y+=44;
+  ctx.fillStyle='#4a4556';ctx.font=`600 21px ${F}`;
+  y=wrapText(ctx,d.notes[0].replace(/<[^>]+>/g,''),74,y,W-148,36);
+
+  // 底部
+  ctx.fillStyle='#7a7488';ctx.font=`600 18px ${F}`;ctx.textAlign='center';
+  ctx.fillText('审核医师：罗大夫 · 本报告仅供娱乐与自省',W/2,H-140);
+  ctx.fillStyle=INK;ctx.font=`900 26px ${F}`;
+  ctx.fillText('你也来挂个号 → 搜索「简历急诊科」',W/2,H-96);
+
+  // 印章
+  ctx.save();ctx.translate(W-168,H-266);ctx.rotate(-0.24);ctx.globalAlpha=.88;
+  ctx.strokeStyle='#ff5d55';ctx.lineWidth=6;ctx.beginPath();ctx.arc(0,0,72,0,7);ctx.stroke();
+  ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,53,0,7);ctx.stroke();
+  ctx.fillStyle='#ff5d55';ctx.textAlign='center';
+  ctx.font=`900 30px ${F}`;ctx.fillText('已阅',0,-2);
+  ctx.font=`800 17px ${F}`;ctx.fillText('建议抢救',0,26);
+  ctx.restore();ctx.globalAlpha=1;
+
+  const a=document.createElement('a');
+  a.download=`简历急诊科诊断书_${d.name}.png`;
+  a.href=cv.toDataURL('image/png');
+  a.click();
+  toast('病历卡已保存，配合吐槽文案食用更佳');
+}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function wrapText(ctx,text,x,y,maxW,lh){
+  let line='';
+  for(const ch of text){
+    if(ctx.measureText(line+ch).width>maxW){ctx.fillText(line,x,y);line=ch;y+=lh}
+    else line+=ch;
+  }
+  if(line)ctx.fillText(line,x,y);
+  return y+lh;
+}
+</script>
+</body>
+</html>
